@@ -24,9 +24,10 @@ export default function StagePage() {
     } catch {
       // 后端没返回时用假数据，保证骨架可展示
       setStages([
-        { stageId: "stage_1_1", name: "第一关 · 前锋遭遇战", chapter: 1, locked: false, cleared: true, bestStars: 3 },
-        { stageId: "stage_1_2", name: "第二关 · 骑兵突袭", chapter: 1, locked: false, cleared: false },
-        { stageId: "stage_1_9", name: "第三章 · 章末 Boss", chapter: 1, locked: true, cleared: false }
+        { stageId: "stage_1_1", name: "第一关 · 边城初报", chapter: 1, locked: false, cleared: true, bestStars: 3 },
+        { stageId: "stage_1_10", name: "第一章 · 边城告急·关底", chapter: 1, locked: false, cleared: false },
+        { stageId: "stage_11_1", name: "第二关 · 烽烟骤起", chapter: 2, locked: false, cleared: false },
+        { stageId: "stage_11_10", name: "第二章 · 烽烟四起·关底", chapter: 2, locked: false, cleared: false }
       ]);
     }
   });

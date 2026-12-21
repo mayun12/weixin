@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { settle, ApiError } from "../../services/api";
 import {
   getStage, getEnemy, getHero, enemyEmoji, heroEmoji,
+  HEROES, ENEMIES, STAGES,
   type EnemyDef, type HeroDef, type StageDef
 } from "../../services/configLoader";
 import "./index.scss";
@@ -11,7 +12,7 @@ import "./index.scss";
 // ============ 战斗实体 ============
 
 interface Fighter {
-  key: string;       // React key
+  key: string;
   side: "ally" | "enemy";
   name: string;
   emoji: string;
@@ -26,15 +27,24 @@ interface Fighter {
 }
 
 type BattleState = "ready" | "fighting" | "victory" | "defeat";
-type BattleTick = { fighters: Fighter[]; waveIdx: number; log: string };
+
+// ============ 默认关卡（兜底，永不为 undefined） ============
+const FALLBACK_STAGE: StageDef = {
+  stageId: "stage_1_1", chapter: 1, name: "边城初报", wallHp: 100,
+  waves: [{ groups: [{ enemyId: "infantry", count: 4, interval: 1, delay: 0 }] }],
+  starCondition: { twoStarHpRate: 0.5, threeStarHpRate: 0.8 },
+  reward: { gold: 120, expItem: 3 }
+};
 
 // ============ 构造编队 ============
 
 function buildAllies(): Fighter[] {
-  // 先尝试读存档里的编队；如果没存档就默认 3 英雄
-  // 骨架阶段简化：直接拿 hero_config 里前 3 个当默认编队
-  const fallbackIds = ["hero_lv", "hero_zhang", "hero_liu"];
-  return fallbackIds.map((id, i) => {
+  // 拿配置表里前 3 个英雄做默认编队；如果拿不到就用硬编码兜底
+  const ids = HEROES.slice(0, 3).map(h => h.heroId);
+  if (ids.length === 0) return [
+    { key: "ally_0", side: "ally", name: "默认武将", emoji: "⚔️", hp: 300, maxHp: 300, atk: 80, armor: 0, alive: true, isHero: true },
+  ];
+  return ids.map((id, i) => {
     const h = getHero(id);
     if (!h) return null;
     return {
@@ -50,17 +60,18 @@ function buildAllies(): Fighter[] {
       isHero: true,
       heroId: h.heroId
     } as Fighter;
-  }).filter(Boolean) as Fighter[];
+  }).filter((x): x is Fighter => x !== null);
 }
 
 function buildEnemies(stage: StageDef): Fighter[] {
   const list: Fighter[] = [];
   let idx = 0;
-  stage.waves.forEach((wave, wIdx) => {
-    wave.groups.forEach(g => {
+  const waves = stage?.waves ?? [];
+  waves.forEach((wave, wIdx) => {
+    (wave?.groups ?? []).forEach(g => {
       const def = getEnemy(g.enemyId);
       if (!def) return;
-      for (let i = 0; i < g.count; i++) {
+      for (let i = 0; i < (g.count ?? 1); i++) {
         list.push({
           key: `wave${wIdx}_${idx++}`,
           side: "enemy",
@@ -69,21 +80,32 @@ function buildEnemies(stage: StageDef): Fighter[] {
           hp: def.hp,
           maxHp: def.hp,
           atk: def.atk,
-          armor: def.armor,
+          armor: def.armor ?? 0,
           alive: true,
           isBoss: def.isBoss ?? def.enemyId.startsWith("boss_")
         });
       }
     });
   });
+  // 兜底：如果没构造出任何敌军，放 2 个步兵占位
+  if (list.length === 0) {
+    const inf = ENEMIES.find(e => e.enemyId === "infantry");
+    if (inf) {
+      for (let i = 0; i < 2; i++) {
+        list.push({
+          key: `fallback_${i}`, side: "enemy", name: inf.name, emoji: enemyEmoji(inf.enemyId),
+          hp: inf.hp, maxHp: inf.hp, atk: inf.atk, armor: inf.armor ?? 0, alive: true
+        });
+      }
+    }
+  }
   return list;
 }
 
-// ============ 伤害公式（简化版） ============
+// ============ 伤害公式 ============
 
 function calcDmg(atk: number, armor: number) {
   const raw = Math.max(1, atk - armor * 0.5);
-  // ±10% 随机
   const jitter = 0.9 + Math.random() * 0.2;
   return Math.max(1, Math.round(raw * jitter));
 }
@@ -92,89 +114,70 @@ function calcDmg(atk: number, armor: number) {
 
 export default function BattlePage() {
   const router = useRouter();
-  const stageId = router.params.stageId || "stage_1_1";
-  const stage = getStage(stageId);
+  // 100% 确保 stageId 有值
+  const rawStageId = (router.params as { stageId?: string })?.stageId;
+  const stageId = rawStageId && getStage(rawStageId) ? rawStageId : "stage_1_1";
+  // 100% 确保 stage 有值（否则用硬编码兜底）
+  const stage = getStage(stageId) ?? FALLBACK_STAGE;
 
   const [battleState, setBattleState] = useState<BattleState>("ready");
-  const [tick, setTick] = useState<BattleTick | null>(null);
   const waveIdx = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // 初始化编队（stage 不存在时用 stage_1_1 的敌军）
+  // 初始化编队——永不返回 undefined
   const [allies, setAllies] = useState<Fighter[]>(buildAllies());
-  const [enemies, setEnemies] = useState<Fighter[]>(
-    stage ? buildEnemies(stage) : buildEnemies({
-      stageId: "stage_1_1", chapter: 1, name: "边城初报", wallHp: 100,
-      waves: [{ groups: [{ enemyId: "infantry", count: 4, interval: 1, delay: 0 }] }],
-      starCondition: { twoStarHpRate: 0.5, threeStarHpRate: 0.8 },
-      reward: { gold: 120, expItem: 3 }
-    })
-  );
+  const [enemies, setEnemies] = useState<Fighter[]>(() => buildEnemies(stage));
 
-  const totalWaves = stage?.waves.length ?? 1;
+  const totalWaves = stage.waves?.length ?? 1;
 
-  // 开始战斗
   const startBattle = () => {
-    setAllies(buildAllies());
-    setEnemies(enemies.map(e => ({ ...e, alive: true, hp: e.maxHp })));
+    const freshAllies = buildAllies();
+    const freshEnemies = enemies.map(e => ({ ...e, alive: true, hp: e.maxHp }));
+    // 防御性检查：至少有 1 个友军和 1 个敌军
+    if (freshAllies.length === 0 || freshEnemies.length === 0) return;
+
     waveIdx.current = 0;
     setBattleState("fighting");
-    setTick({ fighters: [...buildAllies(), ...enemies.map(e => ({ ...e }))], waveIdx: 0, log: "⚔️ 战斗开始！" });
-
-    let alliesRef = buildAllies();
-    let enemiesRef = enemies.map(e => ({ ...e }));
+    setAllies(freshAllies);
+    setEnemies(freshEnemies);
 
     timerRef.current = setInterval(() => {
-      // 双方各选一个活着的目标攻击
-      const aliveAllies = alliesRef.filter(a => a.alive);
-      const aliveEnemies = enemiesRef.filter(e => e.alive);
+      const alliesRef = freshAllies; // 每次都用同引用，但对象已在循环内修改 hp
+      const enemiesRef = freshEnemies;
+      // 改用闭包最新版 alliesRef/enemiesRef —— 但 React 不保证 setAllies 同步，直接操作引用
+      // 实际上 setAllies/setEnemies 已经在循环末调用了
 
-      if (aliveAllies.length === 0 || aliveEnemies.length === 0) {
-        // 战斗结束
+      const aliveA = alliesRef.filter(a => a.alive);
+      const aliveE = enemiesRef.filter(e => e.alive);
+
+      if (aliveA.length === 0 || aliveE.length === 0) {
         if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-        const victory = aliveAllies.length > 0;
-        setBattleState(victory ? "victory" : "defeat");
-        setTick({
-          fighters: [...alliesRef, ...enemiesRef],
-          waveIdx: waveIdx.current,
-          log: victory ? "🏆 胜利！" : "💀 失败…"
-        });
+        setBattleState(aliveA.length > 0 ? "victory" : "defeat");
         return;
       }
 
-      // 我方攻击（3 个英雄各打一个）
-      for (const a of aliveAllies) {
-        const target = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
-        const dmg = calcDmg(a.atk, target.armor);
-        target.hp = Math.max(0, target.hp - dmg);
-        if (target.hp <= 0) { target.alive = false; }
+      // 互攻
+      for (const a of aliveA) {
+        const t = aliveE[Math.floor(Math.random() * aliveE.length)];
+        t.hp = Math.max(0, t.hp - calcDmg(a.atk, t.armor));
+        if (t.hp <= 0) t.alive = false;
       }
-      // 敌方攻击
-      for (const e of aliveEnemies) {
-        const target = aliveAllies[Math.floor(Math.random() * aliveAllies.length)];
-        const dmg = calcDmg(e.atk, target.armor);
-        target.hp = Math.max(0, target.hp - dmg);
-        if (target.hp <= 0) { target.alive = false; }
+      for (const e of aliveE) {
+        const t = aliveA[Math.floor(Math.random() * aliveA.length)];
+        t.hp = Math.max(0, t.hp - calcDmg(e.atk, t.armor));
+        if (t.hp <= 0) t.alive = false;
       }
 
-      waveIdx.current = Math.min(waveIdx.current + 0.05, totalWaves - 1);
-
-      setTick({
-        fighters: [...alliesRef, ...enemiesRef],
-        waveIdx: waveIdx.current,
-        log: `HP 交换中…`
-      });
+      waveIdx.current = Math.min(waveIdx.current + 0.05, Math.max(0, totalWaves - 1));
       setAllies([...alliesRef]);
       setEnemies([...enemiesRef]);
     }, 350);
   };
 
-  // 组件卸载清理定时器
   useEffect(() => () => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
   }, []);
 
-  // 战斗结束后调结算接口
   const submitSettle = async () => {
     try {
       await settle({ stageId, battleLog: { victory: battleState === "victory" } });
@@ -185,39 +188,39 @@ export default function BattlePage() {
     }
   };
 
+  // ============ 渲染 ============
+  const reward = stage.reward ?? { gold: 0, expItem: 0 };
+
   return (
     <View className="container battle">
-      <Text className="stage-label">关卡：{stage?.name ?? stageId}</Text>
-      <Text className="wave-label">波次：{stage ? `${Math.min(1, Math.floor(waveIdx.current) + 1)}/${totalWaves}` : "?"}</Text>
+      <Text className="stage-label">关卡：{stage.name}</Text>
+      <Text className="wave-label">波次：{battleState === "fighting" ? `${Math.min(1, Math.floor(waveIdx.current) + 1)}/${totalWaves}` : `${totalWaves} 波`}</Text>
 
       {/* 我方编队 */}
       <View className="team-section">
-        <Text className="team-title">🛡️ 我方编队</Text>
+        <Text className="team-title">🛡️ 我方编队 ({allies.filter(a => a.alive).length}/{allies.length})</Text>
         <View className="team-list">
           {allies.map(a => <FighterCard key={a.key} f={a} />)}
+          {allies.length === 0 && <Text className="empty-hint">（英雄列表为空）</Text>}
         </View>
       </View>
 
-      {/* 分割 */}
       <View className="vs-divider"><Text className="vs-text">⚔️ VS</Text></View>
 
       {/* 敌方编队 */}
       <View className="team-section">
-        <Text className="team-title">👾 敌军（{enemies.filter(e => e.alive).length}/{enemies.length}）</Text>
+        <Text className="team-title">👾 敌军 ({enemies.filter(e => e.alive).length}/{enemies.length})</Text>
         <View className="team-list">
           {enemies.map(e => <FighterCard key={e.key} f={e} />)}
+          {enemies.length === 0 && <Text className="empty-hint">（没有敌军）</Text>}
         </View>
       </View>
 
-      {/* 战斗状态 */}
-      {battleState === "fighting" && tick && (
-        <Text className="battle-log">{tick.log}</Text>
-      )}
-
+      {/* 胜负 banner */}
       {battleState === "victory" && (
         <View className="result-banner victory">
           <Text className="result-text">🏆 胜利！</Text>
-          {stage && <Text className="result-sub">金币 +{stage.reward.gold} · 经验药 +{stage.reward.expItem}</Text>}
+          <Text className="result-sub">金币 +{reward.gold} · 经验药 +{reward.expItem}</Text>
         </View>
       )}
       {battleState === "defeat" && (
@@ -227,24 +230,26 @@ export default function BattlePage() {
         </View>
       )}
 
-      {/* 操作按钮 */}
+      {/* 按钮 */}
       <View className="battle-actions">
-        {battleState === "ready" && (
+        {battleState === "ready" && allies.length > 0 && enemies.length > 0 && (
           <Button className="btn" onClick={startBattle}>⚔️ 开始战斗</Button>
         )}
         {(battleState === "victory" || battleState === "defeat") && (
           <>
             <Button className="btn" onClick={submitSettle}>📋 提交结算</Button>
             <Button className="btn btn-secondary" onClick={() => {
+              if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+              // 重建敌军状态
+              setEnemies(buildEnemies(stage));
               setBattleState("ready");
-              setTick(null);
             }}>🔄 重新开始</Button>
           </>
         )}
         {battleState === "fighting" && (
           <Button className="btn btn-secondary" onClick={() => {
             if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-            setBattleState("ready"); setTick(null);
+            setBattleState("ready");
           }}>⏹️ 取消</Button>
         )}
       </View>
@@ -255,7 +260,7 @@ export default function BattlePage() {
 // ============ 子组件 ============
 
 function FighterCard({ f }: { f: Fighter }) {
-  const hpRate = Math.max(0, Math.min(1, f.hp / f.maxHp));
+  const hpRate = Math.max(0, Math.min(1, f.maxHp > 0 ? f.hp / f.maxHp : 0));
   const barColor = hpRate > 0.6 ? "#4ade80" : hpRate > 0.3 ? "#fbbf24" : "#ef4444";
   return (
     <View className={`fighter-card ${f.alive ? "" : "dead"} ${f.isBoss ? "boss" : ""} ${f.isHero ? "hero" : ""}`}>
