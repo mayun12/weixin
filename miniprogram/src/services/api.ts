@@ -32,8 +32,13 @@ export class ApiError extends Error {
 /**
  * 统一 POST 入口（服务端所有接口都是 POST + JSON body）。
  * 自动带 Authorization 头、处理 token 过期、抛出结构化错误。
+ * @param extraHeaders 额外头（比如登录时的 x-wx-code / X-Local-Openid）
  */
-export async function post<T>(path: string, body: unknown = {}): Promise<T> {
+export async function post<T>(
+  path: string,
+  body: unknown = {},
+  extraHeaders: Record<string, string> = {}
+): Promise<T> {
   const token = getToken();
   const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
 
@@ -42,7 +47,7 @@ export async function post<T>(path: string, body: unknown = {}): Promise<T> {
       url: `${API_BASE}${path}`,
       method: "POST",
       data: body as Record<string, unknown>,
-      header: { "Content-Type": "application/json", ...authHeader }
+      header: { "Content-Type": "application/json", ...authHeader, ...extraHeaders }
     });
 
     const json = res.data as ApiResponse<T>;
@@ -65,10 +70,44 @@ export async function post<T>(path: string, body: unknown = {}): Promise<T> {
   }
 }
 
-// ========== 业务接口 ==========
+// ========== 登录 ==========
 
-/** 登录 / 建档：小程序启动时调用，没 token 就走 wx.login → code2Session */
-export const login = () => post<{ archive: unknown; token: string }>("/api/login");
+export interface LoginResult {
+  archive: unknown;
+  token: string;
+}
+
+/**
+ * 微信小程序登录：
+ *   1. Taro.login() 拿 wx.login 临时 code
+ *   2. 带 x-wx-code 头调 /api/login
+ *   3. 服务端走 WxAuth.code2Session 换 openid → 建档 → 签发 token
+ *
+ * 本地开发（API_BASE 是 localhost）时，wx.login 可能失败（开发者工具没登录）。
+ * 此时调用方可以传 localOpenid 直接带 X-Local-Openid 头走旁路。
+ */
+export async function login(params?: { code?: string; localOpenid?: string }): Promise<LoginResult> {
+  const headers: Record<string, string> = {};
+
+  if (params?.code) {
+    headers["x-wx-code"] = params.code;
+  } else if (params?.localOpenid) {
+    headers["X-Local-Openid"] = params.localOpenid;
+  } else {
+    // 自动调 wx.login（只在小程序环境有效，H5/Node 里会抛）
+    try {
+      const res = await Taro.login();
+      if (res.code) headers["x-wx-code"] = res.code;
+    } catch {
+      throw new ApiError(1001, "wx.login 失败：当前环境不支持微信登录，请传入 localOpenid");
+    }
+    if (!headers["x-wx-code"]) {
+      throw new ApiError(1002, "wx.login 未返回 code");
+    }
+  }
+
+  return post<LoginResult>("/api/login", {}, headers);
+}
 
 /** 拉配置 */
 export const configPull = (clientVersion = 1) =>
