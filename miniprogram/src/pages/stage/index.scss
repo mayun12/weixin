@@ -1,0 +1,13 @@
+.stage {
+  .chapter-title { display: block; font-size: 32px; font-weight: bold; margin-bottom: 20px; color: #e94560; }
+  .stage-list { display: flex; flex-direction: column; gap: 16px; }
+  .stage-item {
+    background-color: #1a1a2e; border-radius: 12px; padding: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    &:active { transform: scale(0.98); }
+    &.locked { opacity: 0.4; }
+    &.cleared { border-left: 6px solid #e94560; }
+  }
+  .stage-name { font-size: 28px; }
+  .stage-stars { font-size: 26px; color: #ffd700; }
+}

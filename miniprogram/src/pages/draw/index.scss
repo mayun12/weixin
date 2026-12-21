@@ -1,0 +1,8 @@
+.draw {
+  .pool-info { text-align: center; padding: 40px; }
+  .pool-title { display: block; font-size: 40px; font-weight: bold; color: #e94560; margin-bottom: 12px; }
+  .pool-desc { display: block; font-size: 24px; color: #aaa; }
+  .draw-actions { display: flex; flex-direction: column; gap: 20px; margin-bottom: 32px; }
+  .result-title { display: block; font-size: 30px; margin-bottom: 16px; color: #e94560; }
+  .result-item { display: block; font-size: 28px; padding: 8px 0; }
+}

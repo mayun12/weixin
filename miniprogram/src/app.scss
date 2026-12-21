@@ -1,0 +1,36 @@
+/* 全局样式 */
+page {
+  background-color: #0f0f23;
+  color: #ffffff;
+  font-size: 28px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+}
+
+.container {
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: #1a1a2e;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.btn {
+  background: linear-gradient(135deg, #e94560, #c23a52);
+  color: #fff;
+  border-radius: 12px;
+  padding: 20px 40px;
+  font-size: 30px;
+  text-align: center;
+  border: none;
+}
+
+.btn-secondary {
+  background-color: #16213e;
+  color: #e94560;
+  border: 2px solid #e94560;
+}

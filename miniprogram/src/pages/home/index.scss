@@ -1,0 +1,57 @@
+.home {
+  .user-card {
+    text-align: center;
+    padding: 48px 32px;
+  }
+  .user-name {
+    display: block;
+    font-size: 40px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .user-level {
+    display: block;
+    font-size: 26px;
+    color: #aaa;
+    margin-bottom: 24px;
+  }
+  .resources {
+    display: flex;
+    justify-content: space-around;
+    gap: 16px;
+  }
+  .res {
+    background-color: #0f0f23;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 26px;
+  }
+  .welcome {
+    display: block;
+    font-size: 32px;
+    margin-bottom: 32px;
+    color: #aaa;
+  }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .quick-item {
+    background-color: #1a1a2e;
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: transform 0.15s;
+    &:active { transform: scale(0.96); }
+  }
+  .quick-icon {
+    display: block;
+    font-size: 64px;
+    margin-bottom: 12px;
+  }
+  .quick-label {
+    font-size: 28px;
+    color: #e94560;
+  }
+}
