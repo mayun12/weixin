@@ -1,0 +1,29 @@
+﻿{
+  "trials": [
+    {
+      "trialId": "trial_ranged",
+      "name": "百步穿杨",
+      "desc": "仅远程职业可上阵",
+      "jobLimit": "ranged",
+      "staminaCost": 2,
+      "waves": 5,
+      "reward": { gold: 150, soul: 8, expItem: 3 }
+    },
+    {
+      "trialId": "trial_tank",
+      "name": "固若金汤",
+      "desc": "仅近战职业可上阵",
+      "jobLimit": "melee",
+      "staminaCost": 2,
+      "waves": 5,
+      "reward": { gold: 150, soul: 8, expItem: 3 }
+    }
+  ],
+  "endless": {
+    "name": "无尽烽火",
+    "staminaCost": 2,
+    "scalePerWave": 1.15,
+    "baseWaveHp": 1.0,
+    "rewardPerWave": { gold: 20 }
+  }
+}

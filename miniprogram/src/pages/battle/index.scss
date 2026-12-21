@@ -1,8 +1,65 @@
 .battle {
-  .stage-label { display: block; font-size: 26px; color: #aaa; margin-bottom: 16px; }
-  .battle-field { text-align: center; }
-  .field-title { display: block; font-size: 36px; margin-bottom: 16px; }
-  .field-tip { display: block; font-size: 24px; color: #aaa; margin-bottom: 24px; }
-  .placeholder-army { font-size: 28px; color: #e94560; }
-  .battle-actions { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+  .stage-label {
+    display: block; font-size: 28px; color: #e94560; margin-bottom: 4px; font-weight: bold;
+  }
+  .wave-label {
+    display: block; font-size: 24px; color: #888; margin-bottom: 24px;
+  }
+
+  .team-section { margin-bottom: 20px; }
+  .team-title {
+    display: block; font-size: 26px; margin-bottom: 12px; color: #fff;
+  }
+  .team-list {
+    display: flex; flex-wrap: wrap; gap: 12px;
+  }
+
+  .vs-divider {
+    text-align: center; padding: 16px 0;
+  }
+  .vs-text {
+    font-size: 32px; color: #e94560; font-weight: bold; letter-spacing: 8px;
+  }
+
+  // ========== 英雄/敌军卡片 ==========
+  .fighter-card {
+    background-color: #1a1a2e;
+    border-radius: 12px;
+    padding: 12px;
+    width: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.3s;
+
+    &.hero { border: 2px solid #4ade80; }
+    &.boss { border: 2px solid #e94560; background-color: #2a1a2e; width: 180px; }
+    &.dead { opacity: 0.25; filter: grayscale(1); }
+
+    .fighter-emoji { font-size: 44px; line-height: 1; margin-bottom: 6px; }
+    .fighter-name { font-size: 22px; color: #fff; margin-bottom: 6px; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+  }
+
+  .hp-bar-bg {
+    width: 100%; height: 8px; background-color: #333; border-radius: 4px; overflow: hidden;
+  }
+  .hp-bar-fg { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+  .hp-text { font-size: 18px; color: #aaa; margin-top: 4px; }
+
+  // ========== 战斗日志 ==========
+  .battle-log {
+    display: block; text-align: center; font-size: 24px; color: #aaa; margin: 24px 0;
+  }
+
+  // ========== 胜负 ==========
+  .result-banner {
+    text-align: center; padding: 32px; border-radius: 16px; margin-bottom: 24px;
+    &.victory { background-color: rgba(74, 222, 128, 0.15); border: 2px solid #4ade80; }
+    &.defeat  { background-color: rgba(239, 68, 68, 0.15); border: 2px solid #ef4444; }
+    .result-text { display: block; font-size: 40px; font-weight: bold; margin-bottom: 8px; }
+    .result-sub  { display: block; font-size: 24px; color: #aaa; }
+  }
+
+  // ========== 操作按钮 ==========
+  .battle-actions { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 }
