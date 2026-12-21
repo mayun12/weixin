@@ -1,0 +1,50 @@
+{
+  "_comment": "装备配置表 — 按《玩法与数值设计文档》7.3 节装备系统构造；3 槽位（武器/防具/饰品）× 4 品质，参考插槽主属性方向见表格 16",
+  "equips": [
+    // ==================== 武器（weapon）：ATK/暴击/攻速 ====================
+    { "equipId": "sword_green_1", "name": "短刀", "slot": "weapon", "quality": "green",
+      "baseAttr": { "attr": "atk", "value": 14 }, "upgradeCostGold": 50, "maxLevel": 10 },
+    { "equipId": "sword_blue_1", "name": "青钢刀", "slot": "weapon", "quality": "blue",
+      "baseAttr": { "attr": "atk", "value": 18 }, "upgradeCostGold": 60, "maxLevel": 15 },
+    { "equipId": "sword_blue_2", "name": "双刃", "slot": "weapon", "quality": "blue",
+      "baseAttr": { "attr": "aspd", "value": 0.08 }, "upgradeCostGold": 65, "maxLevel": 15 },
+    { "equipId": "sword_yellow_1", "name": "天罡刃", "slot": "weapon", "quality": "yellow",
+      "baseAttr": { "attr": "atk", "value": 26 }, "upgradeCostGold": 80, "maxLevel": 20 },
+    { "equipId": "sword_yellow_2", "name": "贯日弓", "slot": "weapon", "quality": "yellow",
+      "baseAttr": { "attr": "critRate", "value": 0.05 }, "upgradeCostGold": 80, "maxLevel": 20 },
+    { "equipId": "sword_red_1", "name": "倚天剑", "slot": "weapon", "quality": "red",
+      "baseAttr": { "attr": "atk", "value": 36 }, "upgradeCostGold": 100, "maxLevel": 25 },
+    { "equipId": "sword_red_2", "name": "陨铁斧", "slot": "weapon", "quality": "red",
+      "baseAttr": { "attr": "critDmg", "value": 0.3 }, "upgradeCostGold": 100, "maxLevel": 25 },
+
+    // ==================== 防具（armor）：HP/护甲/减伤 ====================
+    { "equipId": "armor_green_1", "name": "布衣", "slot": "armor", "quality": "green",
+      "baseAttr": { "attr": "hp", "value": 60 }, "upgradeCostGold": 45, "maxLevel": 10 },
+    { "equipId": "armor_blue_1", "name": "皮甲", "slot": "armor", "quality": "blue",
+      "baseAttr": { "attr": "hp", "value": 90 }, "upgradeCostGold": 55, "maxLevel": 15 },
+    { "equipId": "armor_blue_2", "name": "锁子甲", "slot": "armor", "quality": "blue",
+      "baseAttr": { "attr": "armor", "value": 12 }, "upgradeCostGold": 55, "maxLevel": 15 },
+    { "equipId": "armor_yellow_1", "name": "明光铠", "slot": "armor", "quality": "yellow",
+      "baseAttr": { "attr": "hp", "value": 140 }, "upgradeCostGold": 75, "maxLevel": 20 },
+    { "equipId": "armor_yellow_2", "name": "玄铁甲", "slot": "armor", "quality": "yellow",
+      "baseAttr": { "attr": "armor", "value": 18 }, "upgradeCostGold": 75, "maxLevel": 20 },
+    { "equipId": "armor_red_1", "name": "赤霄铠", "slot": "armor", "quality": "red",
+      "baseAttr": { "attr": "hp", "value": 200 }, "upgradeCostGold": 95, "maxLevel": 25 },
+
+    // ==================== 饰品（accessory）：范围/士气/特殊 ====================
+    { "equipId": "charm_green_1", "name": "铜铃", "slot": "accessory", "quality": "green",
+      "baseAttr": { "attr": "moraleGain", "value": 3 }, "upgradeCostGold": 55, "maxLevel": 10 },
+    { "equipId": "charm_blue_1", "name": "玉符", "slot": "accessory", "quality": "blue",
+      "baseAttr": { "attr": "range", "value": 0.3 }, "upgradeCostGold": 70, "maxLevel": 15 },
+    { "equipId": "charm_blue_2", "name": "士气佩", "slot": "accessory", "quality": "blue",
+      "baseAttr": { "attr": "moraleGain", "value": 6 }, "upgradeCostGold": 70, "maxLevel": 15 },
+    { "equipId": "charm_yellow_1", "name": "天罡佩", "slot": "accessory", "quality": "yellow",
+      "baseAttr": { "attr": "moraleGain", "value": 10 }, "upgradeCostGold": 85, "maxLevel": 20 },
+    { "equipId": "charm_yellow_2", "name": "破军令", "slot": "accessory", "quality": "yellow",
+      "baseAttr": { "attr": "critRate", "value": 0.04 }, "upgradeCostGold": 85, "maxLevel": 20 },
+    { "equipId": "charm_red_1", "name": "龙之珠", "slot": "accessory", "quality": "red",
+      "baseAttr": { "attr": "range", "value": 0.8 }, "upgradeCostGold": 110, "maxLevel": 25 },
+    { "equipId": "charm_red_2", "name": "封神印", "slot": "accessory", "quality": "red",
+      "baseAttr": { "attr": "moraleGain", "value": 15 }, "upgradeCostGold": 110, "maxLevel": 25 }
+  ]
+}

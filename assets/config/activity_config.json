@@ -1,0 +1,34 @@
+{
+  "activities": [
+    {
+      "activityId": "act_login_7d",
+      "name": "七日登录礼",
+      "desc": "连续登录领取将魂与金币",
+      "type": "login",
+      "target": 7,
+      "reward": { "gold": 300, "soul": 20 },
+      "startAt": 0,
+      "endAt": 4102415999000
+    },
+    {
+      "activityId": "act_stage_clear",
+      "name": "初出茅庐",
+      "desc": "通关指定关卡领取体力补给",
+      "type": "quest",
+      "target": 3,
+      "reward": { "stamina": 12, "gold": 150 },
+      "startAt": 0,
+      "endAt": 4102415999000
+    },
+    {
+      "activityId": "act_endless",
+      "name": "无尽烽火挑战",
+      "desc": "无尽烽火抵达指定波次领将魂",
+      "type": "quest",
+      "target": 10,
+      "reward": { "soul": 15 },
+      "startAt": 0,
+      "endAt": 4102415999000
+    }
+  ]
+}

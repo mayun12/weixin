@@ -1,0 +1,32 @@
+{
+  "achievements": [
+    {
+      "achId": "first_blood",
+      "name": "初战告捷",
+      "desc": "首次通关任意关卡",
+      "cond": { "type": "stage_cleared", "target": 1 },
+      "reward": { gold: 100, soul: 5 }
+    },
+    {
+      "achId": "collector_5",
+      "name": "小有所集",
+      "desc": "拥有 5 名字将",
+      "cond": { "type": "hero_count", "target": 5 },
+      "reward": { gold: 200, soul: 10 }
+    },
+    {
+      "achId": "star_10",
+      "name": "群星璀璨",
+      "desc": "累计获得 10 颗关卡星",
+      "cond": { "type": "total_stars", "target": 10 },
+      "reward": { soul: 15 }
+    },
+    {
+      "achId": "endless_10",
+      "name": "烽火老兵",
+      "desc": "无尽烽火抵达第 10 波",
+      "cond": { "type": "endless_wave", "target": 10 },
+      "reward": { gold: 300, soul: 10 }
+    }
+  ]
+}

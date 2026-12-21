@@ -1,0 +1,75 @@
+{
+  "_comment": "敌军配置表 — 按《玩法与数值设计文档》4.x 节敌军类型与数值构造；以 1-10 关步兵为基准，其他类型按表格 7 系数缩放",
+  "enemies": [
+    {
+      "_base_comment": "步兵基准（表格 11 关卡段数值：1-10 HP120/ATK15/护甲0/速度1.0；缩放系数按 HP 比例）",
+      "enemyId": "infantry",
+      "enemyType": "normal",
+      "hp": 120, "atk": 15, "armor": 0, "speed": 1.0,
+      "scaleByStage": { "1-10": 1.0, "11-20": 1.83, "21-30": 3.17, "31-40": 5.0 }
+    },
+    {
+      "_base_comment": "快马：HP×0.6、速度×1.6（表格 7）",
+      "enemyId": "rider",
+      "enemyType": "fast",
+      "hp": 72, "atk": 12, "armor": 0, "speed": 1.6,
+      "scaleByStage": { "1-10": 1.0, "11-20": 1.83, "21-30": 3.17, "31-40": 5.0 }
+    },
+    {
+      "_base_comment": "重甲：HP×2.2、速度×0.7、护甲+15（表格 7）",
+      "enemyId": "heavy",
+      "enemyType": "tank",
+      "hp": 264, "atk": 20, "armor": 15, "speed": 0.7,
+      "scaleByStage": { "1-10": 1.0, "11-20": 1.83, "21-30": 3.17, "31-40": 5.0 }
+    },
+    {
+      "_base_comment": "术士：HP×0.8、远程后排输出；中后期出现（表格 7）",
+      "enemyId": "warlock",
+      "enemyType": "ranged",
+      "hp": 96, "atk": 18, "armor": 5, "speed": 1.0,
+      "ranged": true,
+      "scaleByStage": { "1-10": 1.0, "11-20": 1.83, "21-30": 3.17, "31-40": 5.0 }
+    },
+    {
+      "_base_comment": "精英步兵：比普通步兵强 50%，中期波次精英小组",
+      "enemyId": "infantry_elite",
+      "enemyType": "normal",
+      "hp": 180, "atk": 22, "armor": 5, "speed": 1.1,
+      "scaleByStage": { "1-10": 1.0, "11-20": 1.83, "21-30": 3.17, "31-40": 5.0 }
+    },
+
+    // === 各章节 Boss（HP 为同章节步兵 20-25 倍） ===
+    {
+      "_chapter": "第一章边城告急关底",
+      "enemyId": "boss_1",
+      "enemyType": "boss",
+      "hp": 2600, "atk": 45, "armor": 10, "speed": 0.6,
+      "skillId": "boss_roar", "skillDesc": "范围怒吼：AOE + 减攻速",
+      "scaleByStage": { "1-10": 1.0 }
+    },
+    {
+      "_chapter": "第二章烽火四起关底",
+      "enemyId": "boss_2",
+      "enemyType": "boss",
+      "hp": 5500, "atk": 70, "armor": 15, "speed": 0.65,
+      "skillId": "boss_charge", "skillDesc": "冲锋：锁定最前字将造成高伤",
+      "scaleByStage": { "11-20": 1.0 }
+    },
+    {
+      "_chapter": "第三章狼烟关外关底",
+      "enemyId": "boss_3",
+      "enemyType": "boss",
+      "hp": 11500, "atk": 110, "armor": 20, "speed": 0.7,
+      "skillId": "boss_frost", "skillDesc": "冰雾：减速 + 周期伤害",
+      "scaleByStage": { "21-30": 1.0 }
+    },
+    {
+      "_chapter": "第四章社稷存亡关底",
+      "enemyId": "boss_4",
+      "enemyType": "boss",
+      "hp": 22000, "atk": 170, "armor": 25, "speed": 0.75,
+      "skillId": "boss_rage", "skillDesc": "狂暴：HP<30% 攻速+50%",
+      "scaleByStage": { "31-40": 1.0 }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "_comment": "关卡配置表 — 按《玩法与数值设计文档》4.3 章节关卡设计构造；每章节 2 个示例（普通关 + 章末 Boss 关），展示兵种组合与难度曲线。三星条件参考表格 2",
+  "stages": [
+    // ==================== 第一章：边城告急（1-10）====================
+    {
+      "stageId": "stage_1_1", "chapter": 1,
+      "name": "边城初报",
+      "unlockCondition": {},
+      "wallHp": 100,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "infantry", "count": 4, "interval": 1.0, "delay": 0.5 } ] },
+        { "groups": [ { "enemyId": "infantry", "count": 4, "interval": 0.8, "delay": 0.5 }, { "enemyId": "rider", "count": 2, "interval": 1.2, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "infantry", "count": 5, "interval": 0.7, "delay": 0.5 }, { "enemyId": "heavy", "count": 2, "interval": 2.0, "delay": 2.0 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 120, "expItem": 3, "fragDrop": ["green"], "equipDrop": null }
+    },
+    {
+      "stageId": "stage_1_10", "chapter": 1,
+      "name": "边城告急·关底",
+      "unlockCondition": { "cleared": "stage_1_9" },
+      "wallHp": 140,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "infantry", "count": 6, "interval": 0.8, "delay": 0.5 } ] },
+        { "groups": [ { "enemyId": "rider", "count": 4, "interval": 0.6, "delay": 0.5 }, { "enemyId": "heavy", "count": 3, "interval": 1.5, "delay": 2.0 } ] },
+        { "groups": [ { "enemyId": "infantry", "count": 5, "interval": 0.6, "delay": 0.5 }, { "enemyId": "boss_1", "count": 1, "interval": 0, "delay": 4.0 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 300, "expItem": 8, "fragDrop": ["blue"], "equipDrop": "blue" }
+    },
+
+    // ==================== 第二章：烽火四起（11-20）====================
+    {
+      "stageId": "stage_11_1", "chapter": 2,
+      "name": "烽火骤起",
+      "unlockCondition": { "cleared": "stage_1_10" },
+      "wallHp": 160,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "infantry_elite", "count": 4, "interval": 0.7, "delay": 0.5 } ] },
+        { "groups": [ { "enemyId": "rider", "count": 6, "interval": 0.5, "delay": 0.5 }, { "enemyId": "infantry_elite", "count": 3, "interval": 1.0, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "heavy", "count": 4, "interval": 1.2, "delay": 0.5 }, { "enemyId": "rider", "count": 3, "interval": 0.8, "delay": 2.5 } ] },
+        { "groups": [ { "enemyId": "infantry_elite", "count": 6, "interval": 0.5, "delay": 0.5 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 180, "expItem": 5, "fragDrop": ["blue"], "equipDrop": "blue" }
+    },
+    {
+      "stageId": "stage_11_10", "chapter": 2,
+      "name": "烽火四起·关底",
+      "unlockCondition": { "cleared": "stage_11_9" },
+      "wallHp": 200,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "rider", "count": 8, "interval": 0.5, "delay": 0.5 }, { "enemyId": "heavy", "count": 3, "interval": 1.8, "delay": 2.0 } ] },
+        { "groups": [ { "enemyId": "infantry_elite", "count": 8, "interval": 0.6, "delay": 0.5 }, { "enemyId": "heavy", "count": 4, "interval": 1.5, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "rider", "count": 6, "interval": 0.4, "delay": 0.5 }, { "enemyId": "boss_2", "count": 1, "interval": 0, "delay": 5.0 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 450, "expItem": 12, "fragDrop": ["blue", "yellow"], "equipDrop": "yellow" }
+    },
+
+    // ==================== 第三章：狼烟关外（21-30）====================
+    {
+      "stageId": "stage_21_1", "chapter": 3,
+      "name": "狼烟弥漫",
+      "unlockCondition": { "cleared": "stage_11_10" },
+      "wallHp": 220,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "warlock", "count": 2, "interval": 2.5, "delay": 0.5 }, { "enemyId": "infantry_elite", "count": 4, "interval": 0.7, "delay": 1.0 } ] },
+        { "groups": [ { "enemyId": "rider", "count": 5, "interval": 0.5, "delay": 0.5 }, { "enemyId": "warlock", "count": 2, "interval": 2.5, "delay": 2.0 } ] },
+        { "groups": [ { "enemyId": "heavy", "count": 4, "interval": 1.2, "delay": 0.5 }, { "enemyId": "warlock", "count": 3, "interval": 2.0, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "infantry_elite", "count": 8, "interval": 0.6, "delay": 0.5 }, { "enemyId": "heavy", "count": 3, "interval": 1.5, "delay": 3.0 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 280, "expItem": 8, "fragDrop": ["yellow"], "equipDrop": "yellow" }
+    },
+    {
+      "stageId": "stage_21_10", "chapter": 3,
+      "name": "狼烟关外·关底",
+      "unlockCondition": { "cleared": "stage_21_9" },
+      "wallHp": 280,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }, { "x": 4.0, "y": 6.0 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "warlock", "count": 4, "interval": 1.8, "delay": 0.5 }, { "enemyId": "heavy", "count": 4, "interval": 1.5, "delay": 2.0 } ] },
+        { "groups": [ { "enemyId": "rider", "count": 8, "interval": 0.4, "delay": 0.5 }, { "enemyId": "warlock", "count": 3, "interval": 2.0, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "infantry_elite", "count": 10, "interval": 0.5, "delay": 0.5 }, { "enemyId": "warlock", "count": 4, "interval": 1.8, "delay": 2.5 } ] },
+        { "groups": [ { "enemyId": "boss_3", "count": 1, "interval": 0, "delay": 1.0 }, { "enemyId": "rider", "count": 6, "interval": 0.5, "delay": 2.0 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 600, "expItem": 15, "fragDrop": ["yellow", "red"], "equipDrop": "red" }
+    },
+
+    // ==================== 第四章：社稷存亡（31-40）====================
+    {
+      "stageId": "stage_31_1", "chapter": 4,
+      "name": "社稷飘摇",
+      "unlockCondition": { "cleared": "stage_21_10" },
+      "wallHp": 300,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }, { "x": 4.0, "y": 6.0 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "infantry_elite", "count": 12, "interval": 0.4, "delay": 0.5 }, { "enemyId": "heavy", "count": 3, "interval": 1.5, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "warlock", "count": 5, "interval": 1.5, "delay": 0.5 }, { "enemyId": "heavy", "count": 5, "interval": 1.2, "delay": 2.0 } ] },
+        { "groups": [ { "enemyId": "rider", "count": 12, "interval": 0.3, "delay": 0.5 }, { "enemyId": "warlock", "count": 4, "interval": 1.8, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "heavy", "count": 8, "interval": 1.0, "delay": 0.5 }, { "enemyId": "infantry_elite", "count": 10, "interval": 0.4, "delay": 3.0 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 420, "expItem": 12, "fragDrop": ["red"], "equipDrop": "red" }
+    },
+    {
+      "stageId": "stage_31_10", "chapter": 4,
+      "name": "社稷存亡·关底",
+      "unlockCondition": { "cleared": "stage_31_9" },
+      "wallHp": 400,
+      "slots": [
+        { "x": 2.0, "y": 3.0 }, { "x": 4.0, "y": 3.0 }, { "x": 6.0, "y": 3.0 }, { "x": 3.0, "y": 1.5 }, { "x": 5.0, "y": 4.5 }, { "x": 4.0, "y": 6.0 }
+      ],
+      "waves": [
+        { "groups": [ { "enemyId": "infantry_elite", "count": 15, "interval": 0.3, "delay": 0.5 }, { "enemyId": "heavy", "count": 5, "interval": 1.2, "delay": 2.0 } ] },
+        { "groups": [ { "enemyId": "warlock", "count": 6, "interval": 1.2, "delay": 0.5 }, { "enemyId": "heavy", "count": 6, "interval": 1.0, "delay": 2.0 }, { "enemyId": "rider", "count": 10, "interval": 0.3, "delay": 3.0 } ] },
+        { "groups": [ { "enemyId": "boss_4", "count": 1, "interval": 0, "delay": 0.5 }, { "enemyId": "warlock", "count": 6, "interval": 1.2, "delay": 2.0 }, { "enemyId": "rider", "count": 8, "interval": 0.4, "delay": 3.5 } ] }
+      ],
+      "starCondition": { "twoStarHpRate": 0.5, "threeStarHpRate": 0.8 },
+      "reward": { "gold": 900, "expItem": 25, "fragDrop": ["red"], "equipDrop": "red" }
+    }
+  ]
+}
