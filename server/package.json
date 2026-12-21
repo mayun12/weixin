@@ -6,7 +6,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
+    "prestart": "npm run build",
     "start": "node dist/index.js",
+    "pretest": "npm run typecheck",
     "test": "tsc -p test/tsconfig.json && node dist-test/test/smoke.test.js"
   },
   "dependencies": {

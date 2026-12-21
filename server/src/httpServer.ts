@@ -7,8 +7,11 @@ import { serverConfig } from "./config";
  * HTTP 入口骨架（Express/Koa 风格路由）。
  * 真实落地：npm i express 后把各方法挂到对应 POST 路由；这里给出控制器装配与鉴权流程。
  *
- * 鉴权约定：优先带 Authorization: Bearer <token>（登录签发的会话 token）；
- * 未带 token 时回退 x-wx-code（wx.login 临时码）走 code2session。
+ * 鉴权约定（按优先级从高到低）：
+ *   1. Authorization: Bearer <token>   — 登录签发的会话 token，服务端校验后取 openid
+ *   2. X-Local-Openid                  — 本地开发旁路（必须同时 LOCAL_DEV=true 才启用；生产严禁打开）
+ *   3. x-wx-code                       — wx.login 临时码，走 WxAuth.code2Session 换 openid
+ *   4. 全缺 → 401 "未登录"
  */
 export function createController(): ApiController {
     // 仓储按配置驱动；当前默认内存，切 cloud/mysql 时在此 new 对应实现
@@ -18,19 +21,38 @@ export function createController(): ApiController {
 const auth = new WxAuth(serverConfig.wx.appid, serverConfig.wx.secret);
 const controller = createController();
 
-/** 从请求解析 openid：优先会话 token，否则用 wx code 换 */
-export async function resolveOpenid(headers: { ["x-wx-code"]?: string; authorization?: string }): Promise<string> {
+/** 本地开发旁路开关：LOCAL_DEV=true 才允许 X-Local-Openid 头直接透传 openid */
+const LOCAL_DEV = process.env.LOCAL_DEV?.toLowerCase() === "true";
+
+/** 从请求解析 openid：token → 本地旁路 → wx code → 401 */
+export async function resolveOpenid(headers: {
+    ["x-wx-code"]?: string;
+    ["authorization"]?: string;
+    ["x-local-openid"]?: string;
+}): Promise<string> {
+    // 1. 会话 token
     if (headers.authorization) {
         const token = headers.authorization.replace(/^Bearer /, "").trim();
         const openid = await resolveToken(token);
         if (openid) return openid;
         throw new Error("会话已过期，请重新登录");
     }
+
+    // 2. 本地开发旁路（必须显式 LOCAL_DEV=true，生产环境永远不启用）
+    if (LOCAL_DEV && headers["x-local-openid"]) {
+        const id = headers["x-local-openid"].trim();
+        if (!id) throw new Error("X-Local-Openid 头为空");
+        console.warn(`[local-dev] 旁路鉴权：openid=${id}`);
+        return id;
+    }
+
+    // 3. 微信 code 换 openid
     if (headers["x-wx-code"]) {
         const session = await auth.code2Session(headers["x-wx-code"]);
         return session.openid;
     }
-    throw new Error("未登录：缺少 code 或 token");
+
+    throw new Error("未登录：缺少 code 或 token" + (LOCAL_DEV ? "（本地调试可加 LOCAL_DEV=true 并带 X-Local-Openid 头）" : ""));
 }
 
 /**
