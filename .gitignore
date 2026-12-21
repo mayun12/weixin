@@ -26,7 +26,12 @@ miniprogram/dist/
 miniprogram/.temp/
 miniprogram/.rn_temp/
 miniprogram/.h5/
+miniprogram/.swc/
 miniprogram*.log
+
+# 微信开发者工具项目配置（会在根目录自动生成；应放进 miniprogram/dist 里用）
+project.config.json
+project.private.config.json
 
 # ============================================================================
 # 通用系统 / IDE
